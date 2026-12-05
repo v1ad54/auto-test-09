@@ -1,66 +1,73 @@
 package smoke;
 
+import config.ApiProperties;
 import dto.GoodsDto;
 import endpoint.Urls;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.emptyString;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.*;
 
 
 /**
  * Домашнее задание по лекции
- *
+ * <p>
  * Написать 4 метода с автотестами, которые будут делать запрос к эндпоинту GET /goods/list учебного API:
- *
+ * <p>
  * 1. Метод с использованием инструкций given(), when(), then() — проверить:
  * - код ответа;
  * - что тело ответа пустое;
- *
+ * <p>
  * 2. Метод с использованием RequestSpecification — проверить:
  * - код ответа;
  * - что тело ответа пустое;
- *
+ * <p>
  * 3. Метод, который будет создавать один товар через эндпоинт POST /goods/add и проверять,
- *    что GET /goods/list вернул его в списке через встроенные проверки REST Assured.
- *
+ * что GET /goods/list вернул его в списке через встроенные проверки REST Assured.
+ * <p>
  * 4. Метод, который будет создавать один товар через эндпоинт POST /goods/add и проверять,
- *    что GET /goods/list вернул его в списке через AssertJ.
+ * что GET /goods/list вернул его в списке через AssertJ.
  */
 public class HomeworkLectureTest {
 
+    @BeforeEach
+    void printConfig() {
+        ApiProperties.printConfig();
+    }
+
     /**
      * 1. Метод с использованием инструкций given(), when(), then() — проверить:
-     *  - код ответа;
-     *  - что тело ответа пустое;
+     * - код ответа;
+     * - что тело ответа пустое;
      */
     @Test
     public void givenWhenThenTest() {
 
         Response response = (Response) given()
-                .baseUri("http://localhost:8080")
+                .baseUri(ApiProperties.apiConfig.url())
                 .basePath("/goods")
                 .queryParam("page", 0)
                 .queryParam("size", 1000000)
                 .log().all()
-        .when()
+                .when()
                 .get(Urls.LIST)
-        .then()
+                .then()
                 .log().all()
                 .statusCode(200)
-                .body(emptyString());
+                .body(not(emptyString()))
+                .extract().response();
     }
 
     private RequestSpecification getRS() {
         return given()
-                .baseUri("http://localhost:8080")
+                .baseUri(ApiProperties.apiConfig.url())
                 .basePath("/goods")
                 .queryParam("page", 0)
                 .queryParam("size", 1000000)
@@ -69,9 +76,9 @@ public class HomeworkLectureTest {
     }
 
     /**
-     *  2. Метод с использованием RequestSpecification — проверить:
-     *   - код ответа;
-     *   - что тело ответа пустое;
+     * 2. Метод с использованием RequestSpecification — проверить:
+     * - код ответа;
+     * - что тело ответа пустое;
      */
     @Test
     public void requestSpecificationTest() {
@@ -80,17 +87,18 @@ public class HomeworkLectureTest {
 
         given()
                 .spec(rs)
-        .when()
+                .when()
                 .get(Urls.LIST)
-        .then()
+                .then()
                 .log().all()
                 .statusCode(200)
-                .body(emptyString());
+                .body(not(emptyString()))
+                .extract().response();
     }
 
     /**
-     *  3. Метод, который будет создавать один товар через эндпоинт POST /goods/add и проверять,
-     *     что GET /goods/list вернул его в списке через встроенные проверки REST Assured.
+     * 3. Метод, который будет создавать один товар через эндпоинт POST /goods/add и проверять,
+     * что GET /goods/list вернул его в списке через встроенные проверки REST Assured.
      */
     @Test
     public void addAndListGoodsRestAssuredTest() {
@@ -100,25 +108,32 @@ public class HomeworkLectureTest {
         // Создаем товар (POST /add) и запоминаем его id
         int id = given()
                 .spec(rs)
-        .when()
+                .when()
                 .contentType(ContentType.JSON)
                 .body(new GoodsDto(
-                            "Goods " + new Random().nextInt(1000, 10000),
-                            new Random().nextInt(0, 100)
-                        ))
+                        ApiProperties.apiConfig.prefGoodsName() +
+                                new Random().nextInt(
+                                        ApiProperties.apiConfig.goodsRandomMinNum(),
+                                        ApiProperties.apiConfig.goodsRandomMaxNum()
+                                ),
+                        new Random().nextInt(
+                                ApiProperties.apiConfig.goodsRandomMinPrice(),
+                                ApiProperties.apiConfig.goodsRandomMaxPrice()
+                        )
+                ))
                 .post(Urls.ADD)
-        .then()
+                .then()
                 .log().all()
                 .statusCode(200)
-        .extract()
+                .extract()
                 .path("data.id");
 
         // Запрашиваем список товаров (GET /list) и проверяем что в нем есть товар с нужным id
         given()
                 .spec(rs)
-        .when()
+                .when()
                 .get(Urls.LIST)
-        .then()
+                .then()
                 .log().all()
                 .statusCode(200)
                 .body(String.format("goods.find { it.id == %d }", id), notNullValue());
@@ -126,8 +141,8 @@ public class HomeworkLectureTest {
 
 
     /**
-     *  4. Метод, который будет создавать один товар через эндпоинт POST /goods/add и проверять,
-     *     что GET /goods/list вернул его в списке через AssertJ.
+     * 4. Метод, который будет создавать один товар через эндпоинт POST /goods/add и проверять,
+     * что GET /goods/list вернул его в списке через AssertJ.
      */
     @Test
     public void addAndListGoodsAssertJTest() {
@@ -137,28 +152,28 @@ public class HomeworkLectureTest {
         // Создаем товар (POST /add) и запоминаем его id
         Integer id = given()
                 .spec(rs)
-        .when()
+                .when()
                 .contentType(ContentType.JSON)
                 .body(new GoodsDto(
                         "Goods " + new Random().nextInt(1000, 10000),
                         new Random().nextInt(0, 100)
                 ))
                 .post(Urls.ADD)
-        .then()
+                .then()
                 .log().all()
                 .statusCode(200)
-        .extract()
+                .extract()
                 .path("data.id");
 
         // Запрашиваем список товаров (GET /list)
         Response response = given()
                 .spec(rs)
-        .when()
+                .when()
                 .get(Urls.LIST)
-        .then()
+                .then()
                 .log().all()
                 .statusCode(200)
-        .extract()
+                .extract()
                 .response();
 
         // Проверка того что в теле ответа, в массиве goods есть элемент содержащий "id" равный id

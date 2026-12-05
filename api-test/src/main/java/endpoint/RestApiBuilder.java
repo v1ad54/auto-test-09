@@ -1,5 +1,9 @@
 package endpoint;
 
+import config.ApiProperties;
+import io.restassured.filter.log.ErrorLoggingFilter;
+import io.restassured.filter.log.RequestLoggingFilter;
+import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
 
 import java.util.Map;
@@ -11,7 +15,7 @@ public class RestApiBuilder {
     RequestSpecification rs;
 
     public RestApiBuilder() {
-        rs = given().log().all();
+        rs = given();
     }
 
     public static RestApiBuilder getBuilder() {
@@ -23,15 +27,32 @@ public class RestApiBuilder {
     }
 
     public static RequestSpecification getBaseRS() {
-        String url = "http://localhost:8080";
-        String path = "/goods";
-        String login = "admin";
-        String password = "secret123";
+        RequestSpecification rs;
 
-        return getBuilder(url)
+        String url = ApiProperties.apiConfig.url();
+        String path = "/goods";
+        String login = ApiProperties.apiConfig.login();
+        String password = ApiProperties.apiConfig.password();
+
+        rs = getBuilder(url)
                 .setBasePath(path)
                 .addAuth(login, password)
                 .getRS();
+
+        switch (ApiProperties.apiConfig.logMode()) {
+            case ALL:
+                // Логирует запрос и ответ
+                rs.filters(new RequestLoggingFilter(), new ResponseLoggingFilter());
+                break;
+            case FAIL:
+                // Логирует запрос и ответ ТОЛЬКО если упала проверка в .then()
+                rs.filter(new ErrorLoggingFilter());
+                break;
+            case NONE:
+                break;
+        }
+
+        return rs;
     }
 
     public RestApiBuilder setURL(String url) {

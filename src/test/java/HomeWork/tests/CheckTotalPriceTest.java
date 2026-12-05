@@ -3,6 +3,7 @@ package HomeWork.tests;
 import HomeWork.pages.CartPage;
 import HomeWork.pages.MainPage;
 import com.codeborne.selenide.Selenide;
+import config.ApplicationProperties;
 import dto.GoodsDto;
 import dto.GoodsExtDto;
 import org.junit.jupiter.api.AfterEach;
@@ -36,8 +37,15 @@ public class CheckTotalPriceTest {
 
 
     private GoodsExtDto createTestGood() {
-        String goodName = "Новый товар " + new Random().nextInt(1000, 10000);
-        int goodPrice = new Random().nextInt(10, 25);
+        String goodName = ApplicationProperties.appConfig.prefGoodsName() +
+                new Random().nextInt(
+                        ApplicationProperties.appConfig.goodsRandomMinNum(),
+                        ApplicationProperties.appConfig.goodsRandomMaxNum()
+                );
+        int goodPrice = new Random().nextInt(
+                ApplicationProperties.appConfig.goodsRandomMinPrice(),
+                ApplicationProperties.appConfig.goodsRandomMaxPrice()
+        );
         int goodId = ApiUtils.createGood(goodName, goodPrice);
 
         return new GoodsExtDto(new GoodsDto(goodName, goodPrice), goodId);
@@ -45,13 +53,16 @@ public class CheckTotalPriceTest {
 
     @BeforeEach
     void openBrowser() {
+        // Выводим параметры конфигурации
+        ApplicationProperties.printAllConfig();
+
         // Создадим и запомним несколько тестовых товаров
         for (int i = 0; i < new Random().nextInt(1, 10); i++) {
             listGoods.add(createTestGood());
         }
 
         // Откроем главную страницу
-        Selenide.open("http://localhost:8080");
+        Selenide.open(ApplicationProperties.appConfig.url());
         mainPage = new MainPage();
     }
 
@@ -67,7 +78,7 @@ public class CheckTotalPriceTest {
             // Добавим товар в корзину
             mainPage.clickButtonGoodsToCart(item.id())
                     .assertThat()
-                    .toastDisappears(10000); // Подождем когда исчезнет сообщение о том что товар добавлен в корзину
+                    .toastDisappears(ApplicationProperties.appConfig.toastDisappears()); // Подождем когда исчезнет сообщение о том что товар добавлен в корзину
         });
 
         // Перейдем в корзину

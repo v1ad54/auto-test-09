@@ -1,6 +1,7 @@
 package smoke;
 
 import assertion.BasicApiAssert;
+import config.ApiProperties;
 import dto.GoodsDto;
 import endpoint.GoodsApi;
 import io.restassured.response.Response;
@@ -25,12 +26,12 @@ public class DeleteGoodsTest {
         if (id != null) {
             // Проверим что DELETE возвращает код 200 при правильном id
             Response response = GoodsApi.deleteGoods(id);
-            BasicApiAssert.assertThet(response)
+            BasicApiAssert.assertThat(response)
                     .statusCodeIsEqual(200);
 
             // Убедимся что товара с id не осталось
             response = GoodsApi.getList();
-            BasicApiAssert.assertThet(response)
+            BasicApiAssert.assertThat(response)
                     .pathNotExists("goods.find { it.id == %d }".formatted(id));
 
             // Что бы лишний раз не вызывать DELETE занулим id
@@ -49,17 +50,26 @@ public class DeleteGoodsTest {
     void deleteGoods404Test() {
         Response response = GoodsApi.deleteGoods(new Random().nextInt(-100, 0));
 
-        BasicApiAssert.assertThet(response)
+        BasicApiAssert.assertThat(response)
                 .statusCodeIsEqual(404);
     }
 
 
     @BeforeEach
     void createTestData(){
+        ApiProperties.printConfig();
+
         // Создаем товар для проверки метода GET
         goods = new GoodsDto(
-                "Goods " + new Random().nextInt(1000, 10000),
-                new Random().nextInt(0, 100) // Что бы не бороться с округлениями, упростим себе жизнь - используем целые
+                ApiProperties.apiConfig.prefGoodsName() +
+                        new Random().nextInt(
+                                ApiProperties.apiConfig.goodsRandomMinNum(),
+                                ApiProperties.apiConfig.goodsRandomMaxNum()
+                        ),
+                new Random().nextInt(
+                        ApiProperties.apiConfig.goodsRandomMinPrice(),
+                        ApiProperties.apiConfig.goodsRandomMaxPrice()
+                )
         );
         Response response = GoodsApi.addGoods(goods);
         // Получаем его id

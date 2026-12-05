@@ -1,22 +1,34 @@
 package smoke;
 
 import assertion.BasicApiAssert;
+import config.ApiProperties;
 import endpoint.GoodsApi;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.util.Random;
 
 @Tag("TestApi")
-@DisplayName("GET /goods/add")
+@DisplayName("POST /goods/add")
 public class CreateGoodTest {
 
-    String goodName = "Macbook 'Кабачек' " + new Random().nextInt(1000, 9999);
-    Double price = new Random().nextDouble(0, 20);
+    String goodName =
+            ApiProperties.apiConfig.prefGoodsName() +
+                    new Random().nextInt(
+                            ApiProperties.apiConfig.goodsRandomMinNum(),
+                            ApiProperties.apiConfig.goodsRandomMaxNum()
+                    );
+    Double price =
+            (double) new Random().nextInt(
+                    ApiProperties.apiConfig.goodsRandomMinPrice(),
+                    ApiProperties.apiConfig.goodsRandomMaxPrice()
+            );
     Integer id;
+
+    @BeforeEach
+    void printConfig() {
+        ApiProperties.printConfig();
+    }
 
     /**
      * Успешное создание товара
@@ -27,7 +39,7 @@ public class CreateGoodTest {
     void createTest() {
         Response response = GoodsApi.addGoods(goodName, price);
         id = response.jsonPath().getInt("data.id");
-        BasicApiAssert.assertThet(response)
+        BasicApiAssert.assertThat(response)
                 .statusCodeIsEqual(200)
                 .bodyFieldExists("message")
                 .bodyFieldEquals("message", "success");
@@ -40,7 +52,7 @@ public class CreateGoodTest {
     @DisplayName("400")
     void createGoodWithEmptyNameTest() {
         Response response = GoodsApi.addGoods("", price);
-        BasicApiAssert.assertThet(response)
+        BasicApiAssert.assertThat(response)
                 .statusCodeIsEqual(400);
     }
 
@@ -57,7 +69,7 @@ public class CreateGoodTest {
         // Создаем дубль товара
         response = GoodsApi.addGoods(goodName, price);
 
-        BasicApiAssert.assertThet(response)
+        BasicApiAssert.assertThat(response)
                 .statusCodeIsEqual(400)
                 .bodyFieldExists("message")
                 .bodyFieldEquals("message", "Good with name '%s' already exists!".formatted(goodName));

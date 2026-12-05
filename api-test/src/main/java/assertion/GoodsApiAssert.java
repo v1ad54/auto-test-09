@@ -11,7 +11,7 @@ public class GoodsApiAssert extends AbstractAssert<GoodsApiAssert, Response> {
     }
 
     public GoodsApiAssert EmptyListIsOK() {
-        BasicApiAssert.assertThet(actual)
+        BasicApiAssert.assertThat(actual)
                 .statusCodeIsEqual(200)
                 .bodyFieldExists("data")
                 .listIsEmpty("data.result");
