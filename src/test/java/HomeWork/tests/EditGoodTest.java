@@ -3,6 +3,7 @@ package HomeWork.tests;
 
 import HomeWork.pages.AdminPage;
 import HomeWork.pages.MainPage;
+import config.ApplicationProperties;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,12 +26,19 @@ public class EditGoodTest {
     /**
      * Наименование тестового товара
      */
-    static String goodName = "Новый товар " + new Random().nextInt(1000, 10000);
+    static String goodName = ApplicationProperties.appConfig.prefGoodsName() +
+            new Random().nextInt(
+                    ApplicationProperties.appConfig.goodsRandomMinNum(),
+                    ApplicationProperties.appConfig.goodsRandomMaxNum()
+            );
 
     /**
      * Цена полученного товара
      */
-    static int goodPrice = new Random().nextInt(10, 25);
+    static int goodPrice = new Random().nextInt(
+            ApplicationProperties.appConfig.goodsRandomMinPrice(),
+            ApplicationProperties.appConfig.goodsRandomMaxPrice()
+    );
 
     /**
      * Главная страница
@@ -45,11 +53,14 @@ public class EditGoodTest {
 
     @BeforeEach
     void openBrowser() {
+        // Выводим параметры конфигурации
+        ApplicationProperties.printAllConfig();
+
         // Создаем тестовый товар
         id = ApiUtils.createGood(goodName, goodPrice);
 
         // Откроем окно на главной странице
-        open("http://localhost:8080");
+        open(ApplicationProperties.appConfig.url());
         mainPage = new MainPage();
 
         // Откроем страницу "Администрирование"
@@ -59,18 +70,25 @@ public class EditGoodTest {
     @Test
     void editGoodTest() {
         // Сгенерируем новые название и цену товара
-        goodName = "Измененный товар " + new Random().nextInt(1000, 10000);
-        goodPrice = new Random().nextInt(10, 25);
+        goodName = ApplicationProperties.appConfig.prefChangeGoodsName() +
+                new Random().nextInt(
+                        ApplicationProperties.appConfig.goodsRandomMinNum(),
+                        ApplicationProperties.appConfig.goodsRandomMaxNum()
+                );
+        goodPrice = new Random().nextInt(
+                ApplicationProperties.appConfig.goodsRandomMinPrice(),
+                ApplicationProperties.appConfig.goodsRandomMaxPrice()
+        );
 
         adminPage.assertThat().allElementsLoginFormAreVisible() // Проверим, что форма авторизации отображается корректно
-                .actual().loginAs("admin", "secret123") // Авторизуемся в админке
+                .actual().loginAs(ApplicationProperties.appConfig.login(), ApplicationProperties.appConfig.password()) // Авторизуемся в админке
                 .assertThat().allElementSaveGoodsIsVisible(id)   // Проверим, что все элементы редактирования товара видны
                 .actual().editGoods(id, goodName, goodPrice);   // Изменим наименование и цену товара
 
         // Перейдем обратно на главную страницу
-        open("http://localhost:8080");
+        open(ApplicationProperties.appConfig.url());
 
-        // Проверим что на витрине есть товар с новым имененем и ценой
+        // Проверим что на витрине есть товар с новым именем и ценой
         mainPage.assertThat()
                 .goodCardIsVisible(goodName, goodPrice);
     }

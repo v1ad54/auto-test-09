@@ -1,6 +1,7 @@
 package smoke;
 
 import assertion.BasicApiAssert;
+import config.ApiProperties;
 import dto.GoodsDto;
 import endpoint.GoodsApi;
 import io.restassured.response.Response;
@@ -42,8 +43,15 @@ public class GetListGoods {
 
         for (int i = 0; i < num; i++) {
             response = GoodsApi.addGoods(new GoodsDto(
-                    "Товар " + new Random().nextInt(1000, 10000),
-                    new Random().nextInt(0, 100)
+                    ApiProperties.apiConfig.prefGoodsName() +
+                            new Random().nextInt(
+                                    ApiProperties.apiConfig.goodsRandomMinNum(),
+                                    ApiProperties.apiConfig.goodsRandomMaxNum()
+                            ),
+                    new Random().nextInt(
+                            ApiProperties.apiConfig.goodsRandomMinPrice(),
+                            ApiProperties.apiConfig.goodsRandomMaxPrice()
+                    )
             ));
         }
     }
@@ -68,7 +76,7 @@ public class GetListGoods {
         generateGoods(cntGoods);
 
         response = GoodsApi.getList(0, cntGoods);
-        BasicApiAssert.assertThet(response)
+        BasicApiAssert.assertThat(response)
                 .statusCodeIsEqual(200)
                 .listSizeIsEqual("goods", cntGoods);
 

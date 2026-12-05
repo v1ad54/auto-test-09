@@ -13,7 +13,7 @@ public class BasicApiAssert extends AbstractAssert<BasicApiAssert, Response> {
         super(actual, BasicApiAssert.class);
     }
 
-    public static BasicApiAssert assertThet(Response actual) {
+    public static BasicApiAssert assertThat(Response actual) {
         return new BasicApiAssert(actual);
     }
 

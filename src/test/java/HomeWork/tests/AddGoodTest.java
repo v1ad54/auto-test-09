@@ -2,6 +2,7 @@ package HomeWork.tests;
 
 import HomeWork.pages.AdminPage;
 import HomeWork.pages.MainPage;
+import config.ApplicationProperties;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,11 +25,18 @@ public class AddGoodTest {
     /**
      * Наименование тестового товара
      */
-    String goodName = "Новый товар " + new Random().nextInt(1000, 10000);
+    String goodName = ApplicationProperties.appConfig.prefGoodsName() +
+            new Random().nextInt(
+                    ApplicationProperties.appConfig.goodsRandomMinNum(),
+                    ApplicationProperties.appConfig.goodsRandomMaxNum()
+            );
     /**
      * Цена полученного товара
      */
-    int goodPrice = new Random().nextInt(10, 25);
+    int goodPrice = new Random().nextInt(
+            ApplicationProperties.appConfig.goodsRandomMinPrice(),
+            ApplicationProperties.appConfig.goodsRandomMaxPrice()
+    );
 
     /**
      * Главная страница
@@ -43,8 +51,11 @@ public class AddGoodTest {
 
     @BeforeEach
     void openBrowser() {
+        // Выводим параметры конфигурации
+        ApplicationProperties.printAllConfig();
+
         // Откроем окно на главной странице
-        open("http://localhost:8080");
+        open(ApplicationProperties.appConfig.url());
         mainPage = new MainPage();
 
         // Откроем страницу "Администрирование"
@@ -57,7 +68,7 @@ public class AddGoodTest {
         adminPage.assertThat()
                 .allElementsLoginFormAreVisible();
 
-        adminPage.loginAs("admin", "secret123")     // Авторизуемся в админке
+        adminPage.loginAs(ApplicationProperties.appConfig.login(), ApplicationProperties.appConfig.password())     // Авторизуемся в админке
                 .assertThat().allElementsAddGoodsFormAreVisible()   // Проверим что страница админки отображается корректно
                 .actual().addGoods(goodName, goodPrice)  // Добавим товар
                 .assertThat().toastIsVisible();     // Проверим уведомление после добавления товара
@@ -66,7 +77,7 @@ public class AddGoodTest {
     @AfterEach
     void deleteTestData() {
         // Вернемся на главную страницу
-        open("http://localhost:8080");
+        open(ApplicationProperties.appConfig.url());
 
         // Получим Id созданного в тесте товара
         id = mainPage.getGoodsCardId(goodName, goodPrice);

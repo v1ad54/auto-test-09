@@ -25,6 +25,9 @@ dependencies {
 
     // Source: https://mvnrepository.com/artifact/org.assertj/assertj-core
     implementation("org.assertj:assertj-core:3.27.7")
+
+    // Source: https://mvnrepository.com/artifact/org.aeonbits.owner/owner
+    implementation("org.aeonbits.owner:owner:1.0.12")
 }
 
 tasks.test {

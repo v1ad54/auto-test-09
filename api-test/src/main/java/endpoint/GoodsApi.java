@@ -18,7 +18,6 @@ public class GoodsApi {
                     .queryParam("size", 1000000)
                     .get(Urls.LIST)
                 .then()
-                    .log().all()
                 .extract()
                     .response();
     }
@@ -34,7 +33,6 @@ public class GoodsApi {
                 .queryParam("size", size)
                 .get(Urls.LIST)
                 .then()
-                .log().all()
                 .extract()
                 .response();
     }
@@ -53,7 +51,6 @@ public class GoodsApi {
                     .body(new GoodsDto(name, price))
                     .post(Urls.ADD)
                 .then()
-                    .log().all()
                 .extract()
                     .response();
     }
@@ -70,7 +67,6 @@ public class GoodsApi {
                     .body(goods)
                     .post(Urls.ADD)
                 .then()
-                    .log().all()
                 .extract()
                     .response();
     }
@@ -90,7 +86,6 @@ public class GoodsApi {
                     .body(String.format("{\"name\": \"%s\", \"price\": %.2f}",name, price))
                     .post(Urls.ADD)
                 .then()
-                    .log().all()
                 .extract()
                     .response();
     }
@@ -106,7 +101,6 @@ public class GoodsApi {
                     .pathParam("id", id)
                     .delete(Urls.DELETE)
                 .then()
-                    .log().all()
                 .extract()
                     .response();
     }
@@ -122,7 +116,6 @@ public class GoodsApi {
                     .pathParam("id", id)
                     .get(Urls.GET)
                 .then()
-                    .log().all()
                 .extract()
                     .response();
     }
@@ -135,7 +128,6 @@ public class GoodsApi {
                     .body(goods)
                     .patch(Urls.PATCH)
                 .then()
-                    .log().all()
                 .extract()
                     .response();
     }

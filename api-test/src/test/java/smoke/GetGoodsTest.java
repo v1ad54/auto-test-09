@@ -1,6 +1,7 @@
 package smoke;
 
 import assertion.BasicApiAssert;
+import config.ApiProperties;
 import dto.GoodsDto;
 import endpoint.GoodsApi;
 import io.restassured.response.Response;
@@ -26,7 +27,7 @@ public class GetGoodsTest {
         if (id != null) {
             Response response = GoodsApi.getGoods(id);
 
-            BasicApiAssert.assertThet(response)
+            BasicApiAssert.assertThat(response)
                     .statusCodeIsEqual(200)
                     .bodyFieldExists("id")
                     .bodyFieldEquals("id", String.valueOf(id))
@@ -48,7 +49,7 @@ public class GetGoodsTest {
     void getGoods404Test() {
         Response response = GoodsApi.getGoods(new Random().nextInt(-100, 0));
 
-        BasicApiAssert.assertThet(response)
+        BasicApiAssert.assertThat(response)
                 .statusCodeIsEqual(404);
     }
 
@@ -58,8 +59,15 @@ public class GetGoodsTest {
     void createTestData(){
         // Создаем товар для проверки метода GET
         goods = new GoodsDto(
-                "Goods " + new Random().nextInt(1000, 10000),
-                new Random().nextInt(0, 100) // Что бы не бороться с округлениями, упростим себе жизнь - используем целые
+                ApiProperties.apiConfig.prefGoodsName() +
+                        new Random().nextInt(
+                                ApiProperties.apiConfig.goodsRandomMinNum(),
+                                ApiProperties.apiConfig.goodsRandomMaxNum()
+                        ),
+                new Random().nextInt(
+                        ApiProperties.apiConfig.goodsRandomMinPrice(),
+                        ApiProperties.apiConfig.goodsRandomMaxPrice()
+                )
         );
         Response response = GoodsApi.addGoods(goods);
         // Получаем его id

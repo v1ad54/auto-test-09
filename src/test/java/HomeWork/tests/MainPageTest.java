@@ -1,6 +1,7 @@
 package HomeWork.tests;
 
 import HomeWork.pages.MainPage;
+import config.ApplicationProperties;
 import dto.GoodsDto;
 import dto.GoodsExtDto;
 import org.junit.jupiter.api.AfterEach;
@@ -32,8 +33,15 @@ public class MainPageTest {
      * Метод для генерации тестовых товаров
      */
     private static GoodsExtDto createTestGood() {
-        String goodName = "Новый товар " + new Random().nextInt(1000, 10000);
-        int goodPrice = new Random().nextInt(10, 25);
+        String goodName = ApplicationProperties.appConfig.prefGoodsName() +
+                new Random().nextInt(
+                        ApplicationProperties.appConfig.goodsRandomMinNum(),
+                        ApplicationProperties.appConfig.goodsRandomMaxNum()
+                );
+        int goodPrice = new Random().nextInt(
+                ApplicationProperties.appConfig.goodsRandomMinPrice(),
+                ApplicationProperties.appConfig.goodsRandomMaxPrice()
+        );
         int goodId = ApiUtils.createGood(goodName, goodPrice);
 
         return new GoodsExtDto(new GoodsDto(goodName, goodPrice), goodId);
@@ -42,13 +50,16 @@ public class MainPageTest {
 
     @BeforeEach
     public void setUp() {
+        // Выводим параметры конфигурации
+        ApplicationProperties.printAllConfig();
+
         // Создадим и запомним несколько тестовых товаров
         for (int i = 0; i < new Random().nextInt(1, 10); i++) {
             listGoods.add(createTestGood());
         }
 
         // Откроем окно на главной странице
-        open("http://localhost:8080");
+        open(ApplicationProperties.appConfig.url());
         mainPage = new MainPage();
     }
 
@@ -71,7 +82,10 @@ public class MainPageTest {
 
         // Добавим каждый тестовый товар в корзину
         for (GoodsExtDto item : listGoods) {
-            mainPage.clickButtonGoodsToCart(item.id());
+            mainPage.clickButtonGoodsToCart(item.id())
+                    .assertThat()
+                    .toastDisappears(ApplicationProperties.appConfig.toastDisappears()); // Подождем когда исчезнет сообщение о том что товар добавлен в корзину
+
         }
 
         // Проверим счетчик товаров в корзине
